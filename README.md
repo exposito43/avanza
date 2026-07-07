@@ -14,7 +14,8 @@ avanza/
 │   │   ├── daily_healthcheck.sh
 │   │   └── security_audit.sh          # SSH hardening / cuentas root
 │   ├── vmware/
-│   │   └── Get-CapacityReport.ps1     # capacidad por clúster, datastores, snapshots
+│   │   ├── Get-CapacityReport.ps1     # capacidad por clúster, datastores, snapshots
+│   │   └── Get-VsanHealthReport.ps1   # configuración, capacidad/eficiencia y discos de vSAN
 │   └── analizar_tendencias.py         # compara varios días de informes para detectar tendencias
 ├── reportes/                      # CSV con fecha generados automáticamente por los scripts de auditoría
 │   ├── windows/

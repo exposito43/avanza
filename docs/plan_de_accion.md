@@ -115,6 +115,12 @@ No despliega Vault (es infraestructura aparte) — aporta lo necesario para que 
 
 **Fase 3 completa: 3/3 piezas** (Terraform, Vault, auto-curación). Con esto, las 3 fases del proyecto Avanza (Día a Día, Fase 1, Fase 2, Fase 3) están construidas.
 
+## Extensión: auditoría de vSAN
+
+**`auditoria/vmware/Get-VsanHealthReport.ps1`**: configuración del clúster vSAN, capacidad/eficiencia (dedup/compresión) y estado de discos por grupo. Complementa a `Get-CapacityReport.ps1` con detalle específico de vSAN.
+
+**Alcance deliberadamente limitado, no a medias:** no incluye el resumen de salud completo (equivalente a "Skyline Health") ni el conteo de objetos en resincronización — ambos requieren llamadas a la API de vSAN (`Get-VsanView`) cuya sintaxis exacta varía entre versiones y no se pudo validar sin un clúster vSAN real. El script también comprueba si el campo de estado de salud por disco existe antes de usarlo, en vez de asumir un nombre de propiedad que podría no ser correcto en todas las versiones de PowerCLI.
+
 ## Siguientes pasos
 
 1. ~~Fase 2 completa~~ ✅
