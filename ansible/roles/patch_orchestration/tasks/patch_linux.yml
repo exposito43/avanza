@@ -1,0 +1,44 @@
+---
+- name: Actualizar cache de paquetes (APT)
+  ansible.builtin.apt:
+    update_cache: true
+  when: ansible_pkg_mgr == 'apt'
+
+- name: Aplicar actualizaciones de seguridad disponibles (APT)
+  ansible.builtin.apt:
+    upgrade: safe
+    exclude: "{{ patch_exclude_packages }}"
+  when: ansible_pkg_mgr == 'apt'
+
+- name: Comprobar si el kernel actualizado requiere reinicio (Debian/Ubuntu)
+  ansible.builtin.stat:
+    path: /var/run/reboot-required
+  register: patch_linux_reboot_file
+  when: ansible_pkg_mgr == 'apt'
+
+- name: Aplicar actualizaciones disponibles (DNF/YUM)
+  ansible.builtin.dnf:
+    name: "*"
+    state: latest
+    exclude: "{{ patch_exclude_packages }}"
+  when: ansible_pkg_mgr in ['dnf', 'yum']
+
+- name: Comprobar si RedHat/CentOS requiere reinicio (needs-restarting)
+  ansible.builtin.command: needs-restarting -r
+  register: patch_linux_needs_restart
+  failed_when: false
+  changed_when: false
+  when: ansible_pkg_mgr in ['dnf', 'yum']
+
+- name: Determinar si hace falta reiniciar
+  ansible.builtin.set_fact:
+    patch_reboot_needed: >-
+      {{ (patch_linux_reboot_file.stat.exists | default(false)) or
+         ((patch_linux_needs_restart.rc | default(0)) == 1) }}
+
+- name: Reiniciar si el parcheo lo requiere
+  ansible.builtin.reboot:
+    reboot_timeout: "{{ patch_reboot_timeout }}"
+  when:
+    - patch_reboot_if_required | bool
+    - patch_reboot_needed | bool

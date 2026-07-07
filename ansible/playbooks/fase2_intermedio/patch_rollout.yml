@@ -1,0 +1,27 @@
+---
+# Orquestacion de parches en lotes (canary): 1 servidor -> 10% -> 50% -> 100%.
+# Si el health-check falla en CUALQUIER host de un lote, el despliegue se
+# DETIENE antes de pasar al siguiente lote (any_errors_fatal). No hay
+# revert automatico — usar rollback.yml tras revisar la causa si se decide
+# revertir (ver README.md de patch_orchestration).
+#
+# Probar primero en staging:
+#   ansible-playbook -i inventories/staging/hosts.yml playbooks/fase2_intermedio/patch_rollout.yml --check --diff
+#
+# Solo tras validar en staging, promocionar a producción (quitando --check).
+
+- name: Parcheo en lotes con snapshot previo (Fase 2 - Avanza)
+  hosts: all
+  become: true
+  serial:
+    - "1"
+    - "10%"
+    - "50%"
+    - "100%"
+  any_errors_fatal: true
+
+  roles:
+    - role: snapshot_precheck
+      vars:
+        snapshot_vm_name: "{{ inventory_hostname }}"
+    - role: patch_orchestration

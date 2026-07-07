@@ -1,0 +1,16 @@
+---
+# Playbook de ejemplo/prueba para el role snapshot_precheck.
+# Uso: ansible-playbook -i inventories/staging/hosts.yml playbooks/fase2_intermedio/test_snapshot_precheck.yml \
+#        -e "vcenter_hostname=vcenter.midominio.local vcenter_username=svc-avanza vcenter_password=CAMBIAR snapshot_vm_name=srv-test-lnx01"
+#
+# Nunca ejecutar contra producción sin haberlo validado antes en staging.
+
+- name: Prueba de snapshot previo (Fase 2 - Avanza)
+  hosts: localhost
+  connection: local
+  gather_facts: true
+
+  tasks:
+    - name: Ejecutar snapshot_precheck
+      ansible.builtin.include_role:
+        name: snapshot_precheck

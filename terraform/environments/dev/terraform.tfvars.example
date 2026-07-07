@@ -1,0 +1,15 @@
+# Copiar a terraform.tfvars y rellenar con valores reales.
+# NUNCA commitear terraform.tfvars (contiene credenciales) - ya cubierto por .gitignore.
+# Alternativa mas segura para la contrasena: variable de entorno TF_VAR_vsphere_password
+# o, mas adelante, HashiCorp Vault (Fase 3).
+
+vsphere_server       = "vcenter.midominio.local"
+vsphere_user         = "svc-avanza-terraform@midominio.local"
+vsphere_password     = "CAMBIAR"
+
+datacenter           = "DC-Principal"
+cluster              = "Cluster-Produccion"
+datastore            = "datastore-01"
+network              = "VM Network"
+linux_template_name  = "tpl-ubuntu-2204"
+domain               = "midominio.local"

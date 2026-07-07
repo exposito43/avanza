@@ -1,0 +1,7 @@
+---
+# ad_domain_join_ou_path: "OU=Servidores,OU=DataCenter,DC=midominio,DC=local"
+# Comentado a proposito: si no se define, el equipo se une a la OU "Computers"
+# por defecto de Active Directory. Descomentar y ajustar para especificar una
+# OU concreta (ver README.md).
+
+ad_domain_join_reboot: true

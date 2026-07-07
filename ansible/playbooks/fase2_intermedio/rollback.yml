@@ -1,0 +1,36 @@
+---
+# Revierte una VM al snapshot creado por snapshot_precheck. NO se ejecuta de
+# forma automatica: se invoca manualmente tras revisar la causa real de un
+# fallo de health-check, indicando el nombre exacto del snapshot registrado
+# en la salida del playbook de parcheo/hardening que lo creo.
+#
+# Uso:
+#   ansible-playbook playbooks/fase2_intermedio/rollback.yml \
+#     -e "vcenter_hostname=vcenter.midominio.local vcenter_username=svc-avanza vcenter_password=CAMBIAR \
+#         snapshot_vm_name=srv-test-lnx01 snapshot_name_to_restore=avanza-precheck-20260710T120000"
+
+- name: Rollback manual a snapshot previo (Fase 2 - Avanza)
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  tasks:
+    - name: Comprobar que las variables obligatorias estan definidas
+      ansible.builtin.assert:
+        that:
+          - vcenter_hostname is defined
+          - vcenter_username is defined
+          - vcenter_password is defined
+          - snapshot_vm_name is defined
+          - snapshot_name_to_restore is defined
+        fail_msg: "Faltan variables obligatorias - ver cabecera de este playbook."
+
+    - name: Revertir la VM al snapshot indicado
+      community.vmware.vmware_guest_snapshot:
+        hostname: "{{ vcenter_hostname }}"
+        username: "{{ vcenter_username }}"
+        password: "{{ vcenter_password }}"
+        validate_certs: "{{ vcenter_validate_certs | default(true) }}"
+        name: "{{ snapshot_vm_name }}"
+        state: revert
+        snapshot_name: "{{ snapshot_name_to_restore }}"

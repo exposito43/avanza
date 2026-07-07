@@ -1,0 +1,21 @@
+---
+- name: Aplicar hardening de SSH
+  ansible.builtin.import_tasks: ssh.yml
+  tags: [hardening, ssh]
+
+- name: Aplicar politica de expiracion de contrasenas
+  ansible.builtin.import_tasks: password_policy.yml
+  tags: [hardening, password_policy]
+
+- name: Corregir permisos de ficheros criticos
+  ansible.builtin.import_tasks: file_permissions.yml
+  tags: [hardening, file_permissions]
+
+- name: Restringir core dumps
+  ansible.builtin.import_tasks: kernel_hardening.yml
+  when: hardening_disable_core_dumps | bool
+  tags: [hardening, kernel]
+
+- name: Configurar banner legal
+  ansible.builtin.import_tasks: banner.yml
+  tags: [hardening, banner]

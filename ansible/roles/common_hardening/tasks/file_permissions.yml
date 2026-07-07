@@ -1,0 +1,10 @@
+---
+- name: Aplicar permisos y propietario a ficheros criticos
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    mode: "{{ item.mode }}"
+    owner: "{{ item.owner }}"
+    group: "{{ item.group }}"
+  loop: "{{ hardening_file_permissions }}"
+  loop_control:
+    label: "{{ item.path }}"

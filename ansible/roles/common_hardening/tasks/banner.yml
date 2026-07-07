@@ -1,0 +1,16 @@
+---
+- name: Configurar banner legal en /etc/issue
+  ansible.builtin.copy:
+    content: "{{ hardening_banner_text }}"
+    dest: /etc/issue
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Configurar banner legal en /etc/issue.net
+  ansible.builtin.copy:
+    content: "{{ hardening_banner_text }}"
+    dest: /etc/issue.net
+    owner: root
+    group: root
+    mode: "0644"

@@ -1,0 +1,15 @@
+---
+- name: Restringir core dumps via limits.conf
+  ansible.builtin.lineinfile:
+    path: /etc/security/limits.conf
+    line: "*                hard    core            0"
+    insertbefore: "^# End of file"
+    create: true
+
+- name: Restringir core dumps via sysctl (fs.suid_dumpable)
+  ansible.posix.sysctl:
+    name: fs.suid_dumpable
+    value: "0"
+    sysctl_set: true
+    state: present
+    reload: true

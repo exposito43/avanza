@@ -1,0 +1,43 @@
+---
+- name: Verificar servicios criticos activos (Linux)
+  ansible.builtin.command: "systemctl is-active {{ item }}"
+  register: patch_linux_service_check
+  changed_when: false
+  failed_when: false
+  loop: "{{ patch_linux_services_to_check }}"
+  when: ansible_system == 'Linux'
+
+- name: Fallar si algun servicio critico Linux no esta activo
+  ansible.builtin.assert:
+    that:
+      - "item.stdout == 'active'"
+    fail_msg: >-
+      Servicio critico '{{ item.item }}' no esta activo tras el parcheo
+      (systemctl is-active: {{ item.stdout }}) - se detiene el lote antes
+      de continuar con el resto de servidores.
+  loop: "{{ patch_linux_service_check.results | default([]) }}"
+  when: ansible_system == 'Linux'
+  loop_control:
+    label: "{{ item.item }}"
+
+- name: Consultar estado de servicios criticos Windows
+  ansible.windows.win_service_info:
+    name: "{{ item }}"
+  register: patch_windows_service_check
+  loop: "{{ patch_windows_services_to_check }}"
+  when: ansible_os_family == 'Windows'
+  loop_control:
+    label: "{{ item }}"
+
+- name: Fallar si algun servicio critico Windows no esta en ejecucion
+  ansible.builtin.assert:
+    that:
+      - "item.services[0].state == 'started'"
+    fail_msg: >-
+      Servicio critico '{{ item.item }}' no esta en ejecucion tras el
+      parcheo - se detiene el lote antes de continuar con el resto de
+      servidores.
+  loop: "{{ patch_windows_service_check.results | default([]) }}"
+  when: ansible_os_family == 'Windows'
+  loop_control:
+    label: "{{ item.item }}"

@@ -1,0 +1,19 @@
+---
+# Aplica el subconjunto inicial de hardening CIS (common_hardening) SIEMPRE
+# precedido de un snapshot de seguridad (snapshot_precheck).
+#
+# Probar primero en staging:
+#   ansible-playbook -i inventories/staging/hosts.yml playbooks/fase2_intermedio/hardening_cis.yml --check --diff
+#
+# Solo tras validar en staging, promocionar a producción:
+#   ansible-playbook -i inventories/production/hosts.yml playbooks/fase2_intermedio/hardening_cis.yml
+
+- name: Hardening CIS inicial (Fase 2 - Avanza)
+  hosts: linux
+  become: true
+
+  roles:
+    - role: snapshot_precheck
+      vars:
+        snapshot_vm_name: "{{ inventory_hostname }}"
+    - role: common_hardening

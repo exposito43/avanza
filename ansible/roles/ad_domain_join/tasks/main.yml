@@ -1,0 +1,26 @@
+---
+- name: Comprobar que las variables obligatorias estan definidas
+  ansible.builtin.assert:
+    that:
+      - ad_domain_name is defined
+      - ad_domain_admin_user is defined
+      - ad_domain_admin_password is defined
+    fail_msg: >-
+      Faltan variables obligatorias: ad_domain_name, ad_domain_admin_user,
+      ad_domain_admin_password. Ver README.md de ad_domain_join.
+
+- name: Unir el servidor al dominio (idempotente - no repite si ya esta unido)
+  ansible.windows.win_domain_membership:
+    dns_domain_name: "{{ ad_domain_name }}"
+    domain_admin_user: "{{ ad_domain_admin_user }}"
+    domain_admin_password: "{{ ad_domain_admin_password }}"
+    domain_ou_path: "{{ ad_domain_join_ou_path | default(omit) }}"
+    state: domain
+  register: ad_domain_join_result
+
+- name: Reiniciar si la union al dominio lo requiere
+  ansible.windows.win_reboot:
+    reboot_timeout: 600
+  when:
+    - ad_domain_join_reboot | bool
+    - ad_domain_join_result.reboot_required | default(false)

@@ -1,0 +1,44 @@
+---
+# Crea un snapshot de seguridad de la VM indicada ANTES de cualquier cambio.
+# Ver README.md de este role para variables requeridas y modo de uso.
+
+- name: Comprobar que las variables obligatorias estan definidas
+  ansible.builtin.assert:
+    that:
+      - vcenter_hostname is defined
+      - vcenter_username is defined
+      - vcenter_password is defined
+      - snapshot_vm_name is defined
+    fail_msg: >-
+      Faltan variables obligatorias: vcenter_hostname, vcenter_username,
+      vcenter_password, snapshot_vm_name. Ver README.md de snapshot_precheck.
+
+- name: Generar nombre de snapshot con marca de tiempo
+  ansible.builtin.set_fact:
+    snapshot_precheck_name: "avanza-precheck-{{ ansible_date_time.iso8601_basic_short }}"
+
+- name: Crear snapshot previo de la VM
+  community.vmware.vmware_guest_snapshot:
+    hostname: "{{ vcenter_hostname }}"
+    username: "{{ vcenter_username }}"
+    password: "{{ vcenter_password }}"
+    validate_certs: "{{ vcenter_validate_certs }}"
+    name: "{{ snapshot_vm_name }}"
+    state: present
+    snapshot_name: "{{ snapshot_precheck_name }}"
+    description: >-
+      Snapshot automatico previo a cambio (proyecto Avanza), creado por
+      {{ ansible_env.USER | default('automation') }}
+  register: snapshot_precheck_result
+
+- name: Confirmar que el snapshot se creo correctamente
+  ansible.builtin.assert:
+    that:
+      - snapshot_precheck_result is succeeded
+    fail_msg: >-
+      No se pudo crear el snapshot previo: ABORTAR el resto del playbook,
+      nunca continuar con el cambio real sin snapshot de seguridad.
+
+- name: Registrar el snapshot creado
+  ansible.builtin.debug:
+    msg: "Snapshot previo creado: {{ snapshot_precheck_name }} sobre la VM {{ snapshot_vm_name }}"

@@ -1,0 +1,32 @@
+# Ejemplo de como leer las credenciales de vCenter desde HashiCorp Vault en
+# vez de terraform.tfvars. Renombrar a vault_integration.tf (quitar el
+# .example) cuando Vault este desplegado y accesible, y quitar
+# vsphere_user/vsphere_password de terraform.tfvars.
+#
+# Requiere el provider hashicorp/vault y autenticacion configurada
+# (VAULT_ADDR + VAULT_TOKEN o, mejor, AppRole) en el entorno donde se
+# ejecuta 'terraform plan'/'apply'.
+
+terraform {
+  required_providers {
+    vault = {
+      source  = "hashicorp/vault"
+      version = "~> 4.0"
+    }
+  }
+}
+
+provider "vault" {
+  # address y autenticacion via variables de entorno VAULT_ADDR / VAULT_TOKEN,
+  # no hardcodear aqui.
+}
+
+data "vault_kv_secret_v2" "vcenter" {
+  mount = "secret"
+  name  = "avanza/vcenter"
+}
+
+# Sustituir en el provider "vsphere" (main.tf):
+#   user     = data.vault_kv_secret_v2.vcenter.data["username"]
+#   password = data.vault_kv_secret_v2.vcenter.data["password"]
+# en vez de var.vsphere_user / var.vsphere_password.

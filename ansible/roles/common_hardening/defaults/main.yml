@@ -1,0 +1,31 @@
+---
+# Ver README.md de este role para la explicacion de cada control.
+
+hardening_ssh_service_name: "{{ 'sshd' if ansible_os_family == 'RedHat' else 'ssh' }}"
+hardening_ssh_permit_root_login: "no"
+hardening_ssh_password_authentication: "no"
+
+# Salvaguarda: aunque el valor deseado por defecto sea "no" (buena practica),
+# la tarea que cambia PasswordAuthentication NO se ejecuta a menos que esta
+# variable se ponga a true de forma explicita. Desactivar la autenticacion por
+# contrasena en un servidor donde el acceso por clave no este ya verificado
+# puede dejarte sin poder entrar. Ver README antes de activarla.
+hardening_confirm_disable_password_auth: false
+
+hardening_password_max_days: 90
+hardening_password_min_days: 7
+hardening_password_warn_age: 14
+
+hardening_file_permissions:
+  - {path: /etc/passwd, mode: "0644", owner: root, group: root}
+  - {path: /etc/group, mode: "0644", owner: root, group: root}
+  - {path: /etc/shadow, mode: "0640", owner: root, group: shadow}
+  - {path: /etc/gshadow, mode: "0640", owner: root, group: shadow}
+
+hardening_disable_core_dumps: true
+
+hardening_banner_text: |
+  ******************************************************************
+  ACCESO RESTRINGIDO. Este sistema es para uso autorizado unicamente.
+  Toda la actividad puede ser monitorizada y registrada.
+  ******************************************************************

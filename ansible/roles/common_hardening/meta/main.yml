@@ -1,0 +1,10 @@
+---
+galaxy_info:
+  author: Proyecto Avanza
+  description: >
+    Subconjunto inicial de controles de hardening alineados con CIS Benchmarks
+    para Linux: SSH, politica de expiracion de contrasenas, permisos de
+    ficheros criticos, restriccion de core dumps y banner legal.
+  min_ansible_version: "2.14"
+  license: MIT
+dependencies: []

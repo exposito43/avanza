@@ -1,0 +1,15 @@
+---
+- name: Aplicar actualizaciones de Windows Update
+  ansible.windows.win_updates:
+    category_names:
+      - SecurityUpdates
+      - CriticalUpdates
+    state: installed
+  register: patch_windows_result
+
+- name: Reiniciar si Windows Update lo requiere
+  ansible.windows.win_reboot:
+    reboot_timeout: "{{ patch_reboot_timeout }}"
+  when:
+    - patch_reboot_if_required | bool
+    - patch_windows_result.reboot_required | default(false)

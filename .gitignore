@@ -1,0 +1,26 @@
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+crash.*.log
+
+# Ansible
+*.retry
+ansible/roles/*/files/vault_*
+
+# Python
+__pycache__/
+*.pyc
+
+# Informes generados (datos de servidores reales - no versionar)
+reportes/windows/*.csv
+reportes/linux/*.csv
+!reportes/windows/.gitkeep
+!reportes/linux/.gitkeep
+
+# Sistema
+.DS_Store
+Thumbs.db

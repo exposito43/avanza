@@ -1,0 +1,10 @@
+---
+galaxy_info:
+  author: Proyecto Avanza
+  description: >
+    Une un servidor Windows a un dominio Active Directory, opcionalmente en
+    una OU concreta, y reinicia si la union lo requiere. Idempotente: si el
+    servidor ya pertenece al dominio, no repite la accion.
+  min_ansible_version: "2.14"
+  license: MIT
+dependencies: []

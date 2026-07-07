@@ -1,0 +1,19 @@
+---
+# Une los servidores Windows del inventario al dominio AD, siempre precedido
+# de un snapshot de seguridad.
+#
+# Probar primero en staging:
+#   ansible-playbook -i inventories/staging/hosts.yml playbooks/fase2_intermedio/domain_join.yml \
+#     -e "ad_domain_name=midominio.local ad_domain_admin_user=svc-avanza-join@midominio.local" \
+#     --ask-vault-pass --check
+#
+# Solo tras validar en staging, promocionar a producción (quitando --check).
+
+- name: Union a dominio AD (Fase 2 - Avanza)
+  hosts: windows
+
+  roles:
+    - role: snapshot_precheck
+      vars:
+        snapshot_vm_name: "{{ inventory_hostname }}"
+    - role: ad_domain_join

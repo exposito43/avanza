@@ -1,0 +1,13 @@
+---
+patch_reboot_if_required: true
+patch_reboot_timeout: 900
+
+patch_linux_services_to_check:
+  - sshd
+
+patch_windows_services_to_check:
+  - Spooler
+
+# Paquetes a excluir del parcheo (Linux: apt/dnf), util para paquetes
+# criticos que requieren ventana de mantenimiento aparte.
+patch_exclude_packages: []

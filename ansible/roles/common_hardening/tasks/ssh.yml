@@ -1,0 +1,17 @@
+---
+- name: Configurar PermitRootLogin
+  ansible.builtin.lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: '^\s*#?\s*PermitRootLogin'
+    line: "PermitRootLogin {{ hardening_ssh_permit_root_login }}"
+    validate: "/usr/sbin/sshd -T -f %s"
+  notify: reiniciar sshd
+
+- name: Configurar PasswordAuthentication (requiere confirmacion explicita)
+  ansible.builtin.lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: '^\s*#?\s*PasswordAuthentication'
+    line: "PasswordAuthentication {{ hardening_ssh_password_authentication }}"
+    validate: "/usr/sbin/sshd -T -f %s"
+  notify: reiniciar sshd
+  when: hardening_confirm_disable_password_auth | bool

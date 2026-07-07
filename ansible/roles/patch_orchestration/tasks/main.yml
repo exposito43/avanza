@@ -1,0 +1,14 @@
+---
+- name: Aplicar parches (Linux)
+  ansible.builtin.import_tasks: patch_linux.yml
+  when: ansible_system == 'Linux'
+  tags: [patch]
+
+- name: Aplicar parches (Windows)
+  ansible.builtin.import_tasks: patch_windows.yml
+  when: ansible_os_family == 'Windows'
+  tags: [patch]
+
+- name: Comprobacion de salud post-parcheo
+  ansible.builtin.import_tasks: health_check.yml
+  tags: [patch, health_check]
